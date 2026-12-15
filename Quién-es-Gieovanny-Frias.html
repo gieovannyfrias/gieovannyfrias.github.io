@@ -906,8 +906,11 @@ Años activo: 2023-presente</li>
   <script src="src/components/noticias/noticias_relacionadas.js" defer></script>
     <script src="src/components/Footer/footer.js" defer></script>
   <script>
-  
+  // 1. Reloj en vivo (Ciudad de México)
 function updateTime() {
+  const timeEl = document.getElementById('live-time');
+  if (!timeEl) return; // Evita errores si el elemento no existe en la página actual
+
   const options = { 
     hour: '2-digit', 
     minute: '2-digit', 
@@ -916,41 +919,53 @@ function updateTime() {
     timeZone: 'America/Mexico_City' 
   };
   const now = new Date().toLocaleTimeString('es-MX', options);
-  document.getElementById('live-time').textContent = now + " MX";
+  timeEl.textContent = now + " MX";
 }
 
-// Actualiza cada segundo
-setInterval(updateTime, 1000);
-updateTime();
+if (document.getElementById('live-time')) {
+  setInterval(updateTime, 1000);
+  updateTime();
+}
 
-//imagen modal
-    // JS para abrir imagen en modal
+// 2. Imagen modal
 const modal = document.getElementById("imgModal");
 const modalImg = document.getElementById("modalImg");
 const closeBtn = document.querySelector(".close");
 
-document.querySelectorAll(".post-left img").forEach(img => {
-  img.addEventListener("click", () => {
-    modal.style.display = "block";
-    modalImg.src = img.src;
+if (modal && modalImg && closeBtn) {
+  document.querySelectorAll(".post-left img").forEach(img => {
+    img.addEventListener("click", () => {
+      modal.style.display = "block";
+      modalImg.src = img.src;
+    });
   });
-});
 
-closeBtn.addEventListener("click", () => {
-  modal.style.display = "none";
-});
-//fecha de dias
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
 
+  // Extra: Cerrar el modal al hacer clic fuera de la imagen
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+    }
+  });
+}
+
+// 3. Tiempo transcurrido desde publicación
 function updateTimeAgo() {
-  const pubDateText = document.getElementById("pub-date").textContent;
+  const pubDateEl = document.getElementById("pub-date");
+  const timeAgoEl = document.getElementById("time-ago");
+  
+  if (!pubDateEl || !timeAgoEl) return;
+
+  const pubDateText = pubDateEl.textContent.trim();
   const [year, month, day] = pubDateText.split("-");
   const publicationDate = new Date(year, month - 1, day);
 
   const now = new Date();
-
-  // Normalizar ambas fechas a medianoche
-  publicationDate.setHours(0,0,0,0);
-  now.setHours(0,0,0,0);
+  publicationDate.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
 
   const diffTime = now - publicationDate;
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
@@ -971,19 +986,15 @@ function updateTimeAgo() {
     message = diffYears === 1 ? "(Hace 1 año)" : `(Hace ${diffYears} años)`;
   }
 
-  document.getElementById("time-ago").textContent = message;
+  timeAgoEl.textContent = message;
 }
 
 updateTimeAgo();
 
-//edad
-      // Fecha de nacimiento (año, mes - 0 indexado, día)
-const birthDate = new Date(1996, 09, 10); // 10 de septiembre de 1996
-
-// Fecha actual
+// 4. Cálculo de edad
+const birthDate = new Date(1996, 8, 10); // Mes 8 = Septiembre
 const today = new Date();
 
-// Calcular edad
 let age = today.getFullYear() - birthDate.getFullYear();
 const hasHadBirthdayThisYear =
   today.getMonth() > birthDate.getMonth() ||
@@ -993,12 +1004,10 @@ if (!hasHadBirthdayThisYear) {
   age--;
 }
 
-// Insertar edad en todos los elementos con clase "edad"
-document.querySelectorAll(".edad").forEach(el => {
+// Busca todos los elementos con clase "age_1" o id "age"
+document.querySelectorAll(".age_1, #age").forEach(el => {
   el.textContent = age;
 });
-           
-
   </script>
 </body>
 </html>
